@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Diana</title>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<style>
+body {margin:0; height:100vh; overflow:hidden; font-family:'UnifrakturCook', cursive; background: radial-gradient(#ffd6e7,#ff9fcf);}
+.rosasGif {position:fixed; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:0; opacity:0.3;}
+.fondo {position:fixed; inset:0; background:url('snoopy.jpeg') center/contain no-repeat; opacity:0.3; z-index:1; animation:snoopyFlota 4s ease-in-out infinite alternate;}
+@keyframes snoopyFlota {0%{transform:translateY(0px) rotate(-2deg);}50%{transform:translateY(-15px) rotate(3deg);}100%{transform:translateY(0px) rotate(-2deg);}}
+.card {position:relative; z-index:2; width:90%; max-width:450px; margin:auto; top:50%; transform:translateY(-50%); background:rgba(255,255,255,0.9); border-radius:25px; padding:25px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.3);}
+h1 {color:#c9184a; font-size:28px; position:relative; z-index:2;}
+img {max-width:220px; margin:10px auto;}
+.buttons {margin-top:20px; position:relative;}
+button {font-size:18px; border:none; border-radius:30px; padding:10px 25px; cursor:pointer; transition:all .3s ease;}
+#yes {background:#ff4d6d; color:white; z-index:2;}
+#no {background:#adb5bd; color:black; position:absolute; z-index:2;}
+.message {margin-top:15px; font-size:16px; color:#6c757d;}
+.hidden {display:none;}
+.heart {position:absolute; font-size:20px; user-select:none; pointer-events:none;}
+#gato {display:block; margin:20px auto; max-width:200px; animation:flotarGato 3s infinite alternate ease-in-out;}
+@keyframes flotarGato {0%{transform:translateY(0px);}50%{transform:translateY(-15px);}100%{transform:translateY(0px);}}
+#tituloSuperior {position:fixed; top:10px; width:100%; text-align:center; font-size:50px; color:#ff4d6d; z-index:10; text-shadow:0 0 20px #ff9fcf,0 0 40px #ff4d6d;}
+</style>
+</head>
+<body>
+
+<div id="tituloSuperior">¡Te amo Diana, mi niña hermosa! 💖💖💖</div>
+<img src="rosas.gif" class="rosasGif">
+<div class="fondo"></div>
+
+<audio id="musica" loop>
+  <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<button id="playBtn" style="position:fixed; top:40%; left:50%; transform:translate(-50%,-50%);
+font-size:20px; padding:12px 25px; border-radius:20px; background:#ff4d6d; color:white; cursor:pointer; z-index:3; box-shadow:0 5px 15px rgba(0,0,0,0.3);">
+🎵 Toca aquí, la de los ojitos hermososss 🥺
+</button>
+
+<div class="card hidden" id="cardContent">
+  <h1 id="mensajeInicial">¿Quieres ser mi San Valentín, Diana? 💖</h1>
+  <div class="buttons">
+    <button id="yes">Sí 💘</button>
+    <button id="no">No 😢</button>
+  </div>
+  <div class="message" id="msg"></div>
+</div>
+
+<script>
+const playBtn = document.getElementById("playBtn");
+const musica = document.getElementById("musica");
+const card = document.getElementById("cardContent");
+const mensajeInicial = document.getElementById("mensajeInicial");
+const yesBtn = document.getElementById("yes");
+const noBtn = document.getElementById("no");
+const msg = document.getElementById("msg");
+let noCount = 0;
+const frases=["¿Segura que no? 🥺","Piénsalo otra vez 💔","Yo sigo aquí…","No me quieres 😢","Mi corazón se rompe 💔","Última oportunidad…"];
+let corazonesActivos = [];
+let mouseX=0, mouseY=0;
+
+// Iniciar música y mostrar card
+playBtn.onclick = () => {
+    musica.play();
+    playBtn.style.display = "none";
+    card.classList.remove("hidden");
+    setInterval(corazonesCayendo,300);
+};
+
+// Guardar posición del mouse
+document.addEventListener("mousemove",(e)=>{
+    mouseX=e.clientX;
+    mouseY=e.clientY;
+    crearCorazon(mouseX + Math.random()*20-10, mouseY + Math.random()*20-10, Math.random()*25+10);
+});
+
+// Crear corazón
+function crearCorazon(x,y,size){
+    if(corazonesActivos.length>=50) return;
+    const heart=document.createElement('div');
+    heart.classList.add('heart');
+    heart.style.left = x+'px';
+    heart.style.top = y+'px';
+    heart.style.fontSize = size+'px';
+    heart.style.color=`hsl(${Math.random()*360},80%,70%)`;
+    heart.textContent='💖';
+    document.body.appendChild(heart);
+    corazonesActivos.push(heart);
+
+    let vy = 1 + Math.random()*2;
+
+    function animar(){
+        let rect = heart.getBoundingClientRect();
+        let newY = rect.top + vy;
+        if(newY>window.innerHeight) newY=-20;
+
+        heart.style.top=newY+'px';
+        requestAnimationFrame(animar);
+    }
+    requestAnimationFrame(animar);
+
+    setTimeout(()=>{
+        heart.remove();
+        corazonesActivos = corazonesActivos.filter(h=>h!==heart);
+    },8000);
+}
+
+// Botón NO fijo y dentro de rango
+function moverNo(){
+    noCount++;
+    const padding = 10;
+    const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+    const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+
+    const distancia = Math.hypot((noBtn.offsetLeft + noBtn.offsetWidth/2) - mouseX, (noBtn.offsetTop + noBtn.offsetHeight/2) - mouseY);
+    if(distancia<100){
+        noBtn.style.left=`${Math.min(maxX, Math.max(padding, Math.random()*maxX))}px`;
+        noBtn.style.top=`${Math.min(maxY, Math.max(padding, Math.random()*maxY))}px`;
+    }
+
+    let scale = 1+noCount*0.05;
+    if(scale>2) scale=2;
+    yesBtn.style.transform=`scale(${scale}) rotate(${Math.random()*5-2}deg)`;
+
+    // Mostrar mensaje temporal solo 2s
+    if(noCount%5===0){
+        const index=Math.min(Math.floor(noCount/5)-1, frases.length-1);
+        msg.textContent=frases[index];
+        setTimeout(()=>{msg.textContent='';},2000);
+    }
+}
+noBtn.addEventListener("mouseover", moverNo);
+noBtn.addEventListener("click", moverNo);
+
+// Corazones alrededor del SÍ
+function efectoCorazonYes(){
+    const rectYes = yesBtn.getBoundingClientRect();
+    const distancia = Math.hypot((rectYes.left+rectYes.width/2)-mouseX, (rectYes.top+rectYes.height/2)-mouseY);
+    if(distancia<120){
+        for(let i=0;i<5;i++){
+            const angle = i*Math.PI/5 + Math.random()*0.2;
+            const radius = 50 + Math.random()*20;
+            const cx = rectYes.left + rectYes.width/2 + radius*Math.cos(angle);
+            const cy = rectYes.top + rectYes.height/2 + radius*Math.sin(angle);
+            crearCorazon(cx,cy,15+Math.random()*10);
+        }
+    }
+}
+document.addEventListener("mousemove", efectoCorazonYes);
+
+// Corazones cayendo desde arriba
+function corazonesCayendo(){
+    const x = Math.random()*window.innerWidth;
+    crearCorazon(x, -20, 15 + Math.random()*10);
+}
+
+// Al presionar SÍ
+yesBtn.addEventListener("click",()=>{
+    yesBtn.style.display="none";
+    noBtn.style.display="none";
+    mensajeInicial.style.display="none";
+
+    const contenidoFinal=document.createElement('div');
+    contenidoFinal.innerHTML=`
+        <h1>Gracias por decir que sí 💐</h1>
+        <p style="font-family: Arial; font-size:16px; color:#c9184a;">
+        Diana, sé que te lastimé demasiado<br>
+        y siento mucho haberte hecho daño.<br>
+        Nunca fue mi intención y te pido perdón de corazón.<br>
+        Gracias por darme otra oportunidad 💖
+        </p>
+        <img src="gatito.gif" id="gato">
+    `;
+    card.appendChild(contenidoFinal);
+});
+</script>
+</body>
+</html>
